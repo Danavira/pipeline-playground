@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: bis_cross_border_claims
+    description: >
+      Quarterly cross-border claims (stocks) aggregated by reporting country,
+      counterparty country, currency denomination, and instrument type.
+      Values are in USD millions as reported by BIS.
+    columns:
+      - name: period
+        tests: [not_null]
+      - name: rep_country
+        tests: [not_null]
+      - name: cp_country
+        tests: [not_null]
+      - name: total_value_usd_millions
+        tests: [not_null]
+
+  - name: bis_country_exposure
+    description: >
+      Net cross-border exposure per reporting/counterparty country pair per quarter.
+      net_exposure = total_claims - total_liabilities (USD millions).
+      A negative value means the reporting country owes more than it is owed.
+    columns:
+      - name: period
+        tests: [not_null]
+      - name: rep_country
+        tests: [not_null]
+      - name: cp_country
+        tests: [not_null]
+      - name: net_exposure
+        tests: [not_null]

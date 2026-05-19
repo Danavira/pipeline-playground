@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: bis_raw
+    database: bis_raw
+    schema: bis_raw
+    description: Raw BIS LBS tables loaded from MinIO bronze layer.
+    tables:
+      - name: bis_series
+        description: One row per BIS time series — dimension metadata.
+        columns:
+          - name: series_key
+            description: Unique composite BIS series identifier.
+            tests: [unique, not_null]
+          - name: rep_country
+            tests: [not_null]
+          - name: updated_at
+            tests: [not_null]
+
+      - name: bis_observations
+        description: Quarterly observations melted from the wide-format source CSV.
+        columns:
+          - name: series_key
+            tests: [not_null]
+          - name: period
+            tests: [not_null]
+          - name: period_date
+            tests: [not_null]
