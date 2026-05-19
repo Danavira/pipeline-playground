@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# uv
+.python-version
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Data — never commit source data
+data/
+
+# Notebooks
+*.ipynb
+
+# IDE
+.idea/
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Atlas
+atlas/.atlas/
+
+# Env
+.env
+*.env
