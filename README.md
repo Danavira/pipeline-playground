@@ -15,7 +15,7 @@ BIS CSV → Generator → PostgreSQL → MinIO (bronze) → ClickHouse (silver) 
 | Warehouse (silver / gold) | ClickHouse |
 | Transformation | dbt-clickhouse |
 | Schema management | Atlas HCL |
-| Orchestration | Airflow — `KubernetesPodOperator` |
+| Orchestration | Airflow |
 | Python runtime | uv, Python 3.12 |
 
 ## Repository Structure
