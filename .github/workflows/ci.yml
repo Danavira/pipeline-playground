@@ -32,6 +32,7 @@ jobs:
           enable-cache: true
 
       - name: Run mypy
+        working-directory: batch/airflow-dbt
         run: uv run --with mypy mypy src/ --ignore-missing-imports
 
   test:
@@ -45,13 +46,14 @@ jobs:
           enable-cache: true
 
       - name: Run pytest
+        working-directory: batch/airflow-dbt
         run: uv run --with "pytest pytest-cov" pytest tests/ -v --tb=short --cov=src --cov-report=xml
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coverage-report
-          path: coverage.xml
+          path: batch/airflow-dbt/coverage.xml
 
   audit:
     name: Security Audit
@@ -64,6 +66,7 @@ jobs:
           enable-cache: true
 
       - name: uv audit
+        working-directory: batch/airflow-dbt
         run: uv audit
 
   docker:
@@ -79,9 +82,9 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: Dockerfile
+          file: batch/airflow-dbt/Dockerfile
           push: false
-          tags: batch-elt-pipeline:${{ github.sha }}
+          tags: pipeline-playground-airflow-dbt:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -89,8 +92,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: Dockerfile.generator
+          file: batch/airflow-dbt/Dockerfile.generator
           push: false
-          tags: batch-elt-generator:${{ github.sha }}
+          tags: pipeline-playground-airflow-dbt-generator:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

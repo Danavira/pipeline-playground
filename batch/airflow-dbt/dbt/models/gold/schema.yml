@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: persona_popularity
+    description: >
+      Weekly completions and distinct users per persona.
+      Use this to identify which personas drive the most engagement
+      and whether engagement is concentrated or distributed.
+    columns:
+      - name: persona_id
+        tests: [not_null]
+      - name: completed_year
+        tests: [not_null]
+      - name: completed_week
+        tests: [not_null]
+      - name: total_completions
+        tests: [not_null]
+
+  - name: task_completion_rates
+    description: >
+      Completions per (persona, day_number). High day-30+ counts
+      indicate strong retention. Drop-off between day 1 and day 7
+      is a leading indicator of churn.
+    columns:
+      - name: persona_id
+        tests: [not_null]
+      - name: day_number
+        tests: [not_null]
+      - name: total_completions
+        tests: [not_null]
+
+  - name: user_engagement
+    description: >
+      Daily active users (DAU), new signups, and new premium signups.
+      Use for growth tracking and daily health checks.
+    columns:
+      - name: activity_date
+        tests: [not_null]
+
+  - name: premium_adoption
+    description: >
+      Weekly completions split by premium vs free users.
+      Tracks whether premium users are more engaged and
+      whether the premium tier is worth investing in.
+    columns:
+      - name: completed_year
+        tests: [not_null]
+      - name: completed_week
+        tests: [not_null]
+      - name: is_premium
+        tests: [not_null]

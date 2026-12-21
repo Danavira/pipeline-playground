@@ -1,0 +1,15 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Install only generator runtime dependencies.
+COPY batch/airflow-dbt/generator/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY batch/airflow-dbt/src/ ./src/
+COPY batch/airflow-dbt/generator/ ./generator/
+
+ENV PYTHONPATH=/app \
+    SLEEP_INTERVAL=1.0
+
+CMD ["python", "-m", "generator"]
