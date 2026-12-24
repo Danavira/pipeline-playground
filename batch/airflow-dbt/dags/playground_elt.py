@@ -8,7 +8,7 @@ from kubernetes.client import models as k8s
 
 
 """
-BeMe — medallion ELT DAG.
+Medallion ELT DAG.
 
 Flow:
   bronze_extract   → PostgreSQL → MinIO (Parquet, incremental watermark)
@@ -43,23 +43,23 @@ _env_from = [
 ]
 
 _pull_secrets = [{"name": IMAGE_PULL_SECRET}] if IMAGE_PULL_SECRET else []
-_pod_labels = {"app": "beme-elt"}
+_pod_labels = {"app": "playground-elt"}
 _node_selector = {"role": "compute"}
 _tolerations = [k8s.V1Toleration(key="role", value="compute", effect="NoSchedule")]
 
 with DAG(
-    dag_id="beme_elt",
+    dag_id="playground_elt",
     schedule="0 */2 * * *",  # Every 2 hours
     start_date=pendulum.datetime(2026, 5, 25, 2, 0, tz=tz),
     catchup=False,
     is_paused_upon_creation=False,
     default_args=default_args,
-    tags=["beme", "elt", "medallion"],
+    tags=["elt", "medallion"],
 ) as dag:
 
     bronze_extract = KubernetesPodOperator(
         task_id="bronze_extract",
-        name="beme-elt-bronze",
+        name="playground-elt-bronze",
         namespace=NAMESPACE,
         image=ELT_IMAGE,
         image_pull_secrets=_pull_secrets,
@@ -76,7 +76,7 @@ with DAG(
 
     silver_load = KubernetesPodOperator(
         task_id="silver_load",
-        name="beme-elt-silver",
+        name="playground-elt-silver",
         namespace=NAMESPACE,
         image=ELT_IMAGE,
         image_pull_secrets=_pull_secrets,
@@ -93,7 +93,7 @@ with DAG(
 
     gold_transform = KubernetesPodOperator(
         task_id="gold_transform",
-        name="beme-elt-gold",
+        name="playground-elt-gold",
         namespace=NAMESPACE,
         image=ELT_IMAGE,
         image_pull_secrets=_pull_secrets,

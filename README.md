@@ -21,7 +21,7 @@ The repo is also meant to be shown to others. A viewer (another engineer, a pros
 
 ## Current workspace snapshot
 
-The current tree includes a Beme batch pipeline under `batch/airflow-dbt/`, with a Python generator, PostgreSQL-oriented schema and extraction code, a ClickHouse loader, dbt models, and an Airflow DAG. This describes the present code only; it is not a commitment to those tools or to a single canonical pipeline. See the docs for how to capture alternatives and results.
+The current tree includes a batch pipeline under `batch/airflow-dbt/`, with PostgreSQL extraction code, a ClickHouse loader, dbt models, and an Airflow DAG. The source data generator has been removed from that pipeline; a standalone replacement is planned under `data/generators/`. This describes the present code only; it is not a commitment to those tools or to a single canonical pipeline. See the docs for how to capture alternatives and results.
 
 ## Repository layout
 
@@ -29,7 +29,7 @@ The current tree includes a Beme batch pipeline under `batch/airflow-dbt/`, with
 pipeline-playground/
 ├── data/                 # shared datasets and reusable data creation assets
 ├── batch/                # one directory per batch pipeline
-│   └── airflow-dbt/      # Airflow and dbt stack for the Beme batch pipeline
+│   └── airflow-dbt/      # batch pipeline on Airflow and dbt
 ├── stream/               # one directory per streaming pipeline
 ├── docs/                 # shared architecture, feature briefs, experiment records
 └── .github/              # repository-level automation

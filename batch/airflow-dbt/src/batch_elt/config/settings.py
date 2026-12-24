@@ -62,5 +62,5 @@ class ClickHouseConfig:
             port=int(os.getenv("CLICKHOUSE_PORT", "8123")),
             user=os.getenv("CLICKHOUSE_USER", "admin"),
             password=os.environ["CLICKHOUSE_PASSWORD"],
-            database=os.getenv("CLICKHOUSE_DATABASE", "beme_raw"),
+            database=os.getenv("CLICKHOUSE_DATABASE", "playground_raw"),
         )

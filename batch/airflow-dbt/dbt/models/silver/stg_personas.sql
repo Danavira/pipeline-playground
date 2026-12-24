@@ -15,5 +15,5 @@ SELECT
     created_at,
     updated_at,
     _loaded_at
-FROM {{ source('beme_raw', 'personas') }}
+FROM {{ source('playground_raw', 'personas') }}
 WHERE is_active = 1

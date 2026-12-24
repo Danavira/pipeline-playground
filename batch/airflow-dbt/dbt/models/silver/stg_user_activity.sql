@@ -17,4 +17,4 @@ SELECT
     toMonth(completed_at)   AS completed_month,
     toISOWeek(completed_at) AS completed_week,
     _loaded_at
-FROM {{ source('beme_raw', 'user_activity') }}
+FROM {{ source('playground_raw', 'user_activity') }}

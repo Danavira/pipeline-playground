@@ -87,13 +87,3 @@ jobs:
           tags: pipeline-playground-airflow-dbt:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Build generator image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: batch/airflow-dbt/Dockerfile.generator
-          push: false
-          tags: pipeline-playground-airflow-dbt-generator:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max

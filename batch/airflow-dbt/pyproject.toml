@@ -10,7 +10,6 @@ dependencies = [
     "dbt-clickhouse>=1.10.0",
     "dbt-core>=1.11.6",
     "dbt-postgres>=1.10.0",
-    "mimesis==19.1.0",
     "minio>=7.2.20",
     "pandas>=3.0.3",
     "polars>=1.40.1",

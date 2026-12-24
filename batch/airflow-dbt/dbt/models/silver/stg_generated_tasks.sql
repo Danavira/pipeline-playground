@@ -14,4 +14,4 @@ SELECT
     description,
     created_at,
     _loaded_at
-FROM {{ source('beme_raw', 'generated_tasks') }}
+FROM {{ source('playground_raw', 'generated_tasks') }}

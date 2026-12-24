@@ -13,4 +13,4 @@ SELECT
     created_at,
     updated_at,
     _loaded_at
-FROM {{ source('beme_raw', 'users') }}
+FROM {{ source('playground_raw', 'users') }}

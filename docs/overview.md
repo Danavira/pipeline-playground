@@ -24,4 +24,4 @@ The current code is provisional. It can serve as a reference, a baseline, or be 
 
 ## Current state
 
-The repository currently has a Beme batch pipeline under `batch/airflow-dbt/`, with a Python data generator, PostgreSQL schema and extraction components, a ClickHouse loading component, dbt SQL models, and an Airflow DAG. `data/` is for shared source datasets and reusable data creation assets. Treat this as a snapshot, not a roadmap or endorsement. Check the pipeline README, source, and relevant experiment records for current behavior.
+The repository currently has a batch pipeline under `batch/airflow-dbt/`, with PostgreSQL extraction components, a ClickHouse loading component, dbt SQL models, and an Airflow DAG. `data/` is for shared source datasets and reusable data creation assets. The source data generator was removed from the pipeline so it can be rebuilt independently under `data/generators/`; until then there is no generator in the tree. Treat this as a snapshot, not a roadmap or endorsement. Check the pipeline README, source, and relevant experiment records for current behavior.

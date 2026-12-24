@@ -1,10 +1,10 @@
 version: 2
 
 sources:
-  - name: beme_raw
-    database: beme_raw
-    schema: beme_raw
-    description: Raw BeMe tables loaded from the MinIO bronze layer.
+  - name: playground_raw
+    database: playground_raw
+    schema: playground_raw
+    description: Raw tables loaded from the MinIO bronze layer.
     tables:
       - name: users
         description: One row per registered user. Updated when premium status changes.
