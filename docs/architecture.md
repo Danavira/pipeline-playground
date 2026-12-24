@@ -2,7 +2,7 @@
 
 ## Current code shape
 
-The current batch pipeline under `batch/airflow-dbt/` suggests a path from generated/source data through PostgreSQL, extraction and loading code, ClickHouse, dbt models, and Airflow orchestration. These components are useful context for experiments, but they are not mandatory boundaries. Verify details in code before relying on this summary.
+There is no pipeline code in the tree yet. Pipelines will read from a shared, generated PostgreSQL source (planned under `data/generators/`). The target platform already runs Airflow, PostgreSQL, ClickHouse, MinIO, and Grafana; these are available, not mandatory.
 
 ## Repository ownership boundaries
 

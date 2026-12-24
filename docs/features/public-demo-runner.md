@@ -30,10 +30,9 @@ Limits must allow side-by-side comparisons but prevent spam and runaway cost.
 
 ## Context and current behavior
 
-- One pipeline exists: `batch/airflow-dbt/` (generator → PostgreSQL → extract → ClickHouse → dbt, orchestrated by an Airflow DAG). See its [README](../../batch/airflow-dbt/README.md).
+- No pipelines exist yet. A shared source data generator is planned under `data/generators/`.
 - Target platform (separate repos `data-platform-manifests` and `data-platform-configs`): ArgoCD app-of-apps, Airflow with KubernetesExecutor and gitSync, CloudNativePG Postgres, the ClickHouse operator, MinIO, Grafana, cert-manager with Cloudflare, nginx ingress, Kyverno, and ExternalSecrets from Infisical.
 - Gap: the Airflow gitSync repo in the manifests still points at the old `batch-elt-pipeline` repo name.
-- Gap: the current pipeline has no notion of a per-run namespace or schema, and no teardown step.
 
 ## Proposed behavior
 
@@ -122,7 +121,7 @@ This is mainly infrastructure, not an experiment. But it makes later experiments
 
 Suggested build order. Each step is small enough to do or pair on separately:
 
-1. Make `batch/airflow-dbt` run-scoped: take `run_id` and `seed` as DAG params, use per-run schemas, add a teardown task that always runs.
+1. Make the first pipeline run-scoped: take `run_id` and `seed` as parameters, use per-run schemas, add a teardown step that always runs.
 2. Fix the Airflow gitSync repo in the manifests and deploy the DAG.
 3. Define the pipeline manifest and adapter interface, and write the Airflow adapter.
 4. Build the demo API: sessions, limits, a Postgres state table, and status streaming.

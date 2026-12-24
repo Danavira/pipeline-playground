@@ -19,6 +19,6 @@ batch/<stack-name>/
 
 Keep only relevant directories; this is a guide, not a required scaffold. Store shared source datasets and reusable data creation tools under the root `data/` when they serve multiple experiments. Pipeline-specific fixtures and scripts may live with the pipeline. Document shared-data references and expected paths in the pipeline README.
 
-## Current pipeline
+## Current pipelines
 
-- [Airflow and dbt pipeline](airflow-dbt/README.md)
+None yet.
