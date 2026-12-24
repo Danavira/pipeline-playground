@@ -4,6 +4,12 @@ This repository is a workspace for trying and comparing ELT pipeline designs. Th
 
 The goal is to keep the reasoning and results alongside the code: what was tried, under what conditions, what happened, and what the result does and does not tell us.
 
+## Where this is headed
+
+Pipelines built here are meant to be deployed onto a self-hosted Kubernetes data platform, managed with GitOps (ArgoCD) from separate manifests and config repositories. The platform already hosts shared services such as Airflow, PostgreSQL, ClickHouse, MinIO, and Grafana.
+
+The repo is also meant to be shown to others. A viewer (another engineer, a prospective employer) should be able to start a sample run on their own: synthetic data is generated, then extracted, loaded, and transformed, and the run cleans up after itself. How to present such a run so a viewer can follow it is still an open design question.
+
 ## Start here
 
 - [Project overview](docs/overview.md)
