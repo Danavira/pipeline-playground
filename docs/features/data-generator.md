@@ -7,7 +7,7 @@
 
 ## Problem
 
-Pipelines in this repo need a source system to extract from. The previous generator lived inside `batch/airflow-dbt/`. Its schema was defined three times (raw DDL strings, Atlas HCL, and unused dataclasses), it was tied to the old "beme" domain, and its output was not reproducible because it used the global `random` module and `datetime.now()`. The old generator was removed in `97c0925`, so the pipelines currently have no source data. The external dataset that used to sit in `data/` was also deleted; all data is now generated.
+Pipelines in this repo need a source system to extract from. The previous generator lived inside the now-removed `batch/airflow-dbt/` pipeline. Its schema was defined three times (raw DDL strings, Atlas HCL, and unused dataclasses), it was tied to the old "beme" domain, and its output was not reproducible because it used the global `random` module and `datetime.now()`. The old generator was removed in `97c0925`, so the pipelines currently have no source data. The external dataset that used to sit in `data/` was also deleted; all data is now generated.
 
 ## Goal
 
@@ -20,12 +20,12 @@ A standalone generator that inserts fake data into a PostgreSQL source database 
 - Schema evolution or a migration tool, while the schema stays fixed.
 - An ORM or object-mapping layer. Rows are append-only inserts, so an ORM adds a layer without paying for it.
 - Use of real or external datasets.
-- Realistic update and delete behaviour, for now (see Open questions).
+- Realistic update and delete behaviour, for now. Continuous mode will add it, and it matters more because extraction is WAL-based.
 
 ## Context and current behavior
 
 - No generator exists in the tree. The previous one can be seen in git history before `97c0925`, as a reference only.
-- `batch/airflow-dbt` still expects the old tables (`users`, `personas`, `generated_tasks`, `user_activity`) through its extractor and dbt silver models. It also still expects a `_elt_watermarks` table in the source database. See [its README](../../batch/airflow-dbt/README.md).
+- No pipelines exist yet (the earlier `batch/airflow-dbt` pipeline was removed in `db5610b`), so no consumer constrains the schema.
 - `data/README.md` and `.gitignore` already allow versioned generators under `data/generators/`.
 
 ## Proposed behavior
@@ -85,6 +85,11 @@ The command creates the schema if it's missing, generates rows in dependency ord
 - **Runtime/deployment constraints:** runs locally against a Postgres container, and on the platform as a Kubernetes Job (the platform runs Postgres through CloudNativePG). The image is built by its own CI job.
 - **Correctness, replay, or idempotency needs:** the same seed and size must produce identical rows. Running twice into the same target must either fail clearly or replace the data, never duplicate it.
 - **Security or privacy constraints:** no credentials in the repo. The DSN comes from environment variables, or from an ExternalSecret on the platform.
+- **WAL-based extraction:** the generator only writes ordinary SQL, but the source must suit logical decoding:
+  - Postgres runs with `wal_level = logical`, both locally and on CloudNativePG.
+  - Every table has a primary key, so updates and deletes can be identified. `REPLICA IDENTITY FULL` (old row values on update and delete) is a choice for the pipeline to request, not a generator default.
+  - Tables are never `UNLOGGED`. `COPY` is WAL-logged as normal.
+  - Publications and replication slots belong to the pipelines, not the generator. A slot sees only changes made after it is created, so a pipeline either creates its slot before the generator runs or takes an initial snapshot.
 - **Assumptions to validate:**
   - `COPY` speed is good enough for the `M` preset within the demo run timeout.
   - A fixed schema is enough for the first pipeline comparisons.
@@ -109,16 +114,22 @@ Not an experiment in itself. It supplies the fixed, seeded input that makes pipe
 
 - **Plain SQL plus hand-written generators:** column changes must be made in both `schema.sql` and the matching generator. This is acceptable while the schema is fixed. Consider SQLAlchemy Core if the two start drifting apart.
 - **Append-only data limits experiments:** change-data-capture (CDC) and incremental-load experiments need updates and deletes. That is deferred, but the base class should not rule it out.
-- **Breaking change for `batch/airflow-dbt`:** a new domain means its extractor and dbt models must be updated. Track that as a separate unit of work.
 
 ## Open questions
 
-- **Domain and tables:** what does the source app model? It should have a few related tables, timestamps (`created_at`, `updated_at`), and enough variety for joins and aggregations in dbt.
-- **Name:** what is `<name>` for the directory and package?
-- **Run mode:** one-shot batch only, or also a continuous mode that trickles in inserts and updates for streaming and CDC experiments later?
-- **Size presets:** how many rows for `S` and `M`?
-- **Fake data library:** Faker, mimesis, or hand-rolled value lists?
-- **Applying the schema:** done by the generator itself, or as a separate step (psql, or an init Job)?
+Decided 2026-12-24:
+
+- **Domain:** e-commerce. Core tables are `customers`, `products`, `orders`, and `order_items`, with at most one or two more. Keep it simple: the project is about pipelines, not data modelling.
+- **Run mode:** one-shot first. A continuous mode (trickled inserts and updates) comes later, and the base class should leave room for it.
+- **Size presets (starting point, tune after measuring):** `S` is about 1k customers and 10k orders. `M` is about 100k customers and 1M orders.
+- **Fake data library:** Faker, seeded through the run's seed.
+- **Name and layout:** `data/generators/ecommerce/`, package `ecommerce_generator`. A single domain; multiple domains are not planned.
+- **Applying the schema:** the generator applies `schema.sql` itself, behind a `--create-schema` flag that is on by default. Alembic is deferred until a schema evolution experiment needs it; at that point `schema.sql` becomes the baseline migration.
+- **Incremental extraction:** pipelines read changes from the Postgres WAL (logical decoding), not from `updated_at` watermarks. See "WAL-based extraction" under Constraints.
+
+Still open:
+
+- **Exact table list and columns:** to be drafted in `schema.sql`.
 
 ## Implementation notes
 
@@ -130,4 +141,3 @@ Suggested order:
 4. Load with `COPY` inside a transaction, then report counts.
 5. Add the CLI, Dockerfile, and README.
 6. Add CI: lint plus an image build for the generator.
-7. Separate unit of work: point `batch/airflow-dbt` at the new schema and move watermarks out of the source database.
