@@ -1,6 +1,6 @@
 # Feature: Data generator
 
-- **Status:** Draft
+- **Status:** Ready
 - **Owner:** Yasa
 - **Created:** 2026-12-24
 - **Related experiments/issues:** [Public demo runner](public-demo-runner.md)
@@ -71,7 +71,7 @@ The command creates the schema if it's missing, generates rows in dependency ord
 
 - Each generator gets its own `random.Random(seed)` instance. Faker or mimesis libraries are seeded the same way, and the global `random` module is never used.
 - Timestamps are offsets from a fixed reference time, never from `now()`.
-- IDs are derived from the seeded RNG (for example, a seeded UUID), never from `uuid4()`.
+- IDs are sequential integers assigned by the generator, never by the database or `uuid4()`.
 - Foreign keys point only at rows already generated in the same run.
 
 ### Failure behavior
@@ -119,7 +119,7 @@ Not an experiment in itself. It supplies the fixed, seeded input that makes pipe
 
 Decided 2026-12-24:
 
-- **Domain:** e-commerce. Core tables are `customers`, `products`, `orders`, and `order_items`, with at most one or two more. Keep it simple: the project is about pipelines, not data modelling.
+- **Domain:** e-commerce. Tables are `customers`, `products`, `orders`, `order_items`, and `payments`. Keep it simple: the project is about pipelines, not data modelling.
 - **Run mode:** one-shot first. A continuous mode (trickled inserts and updates) comes later, and the base class should leave room for it.
 - **Size presets (starting point, tune after measuring):** `S` is about 1k customers and 10k orders. `M` is about 100k customers and 1M orders.
 - **Fake data library:** Faker, seeded through the run's seed.
@@ -127,9 +127,9 @@ Decided 2026-12-24:
 - **Applying the schema:** the generator applies `schema.sql` itself, behind a `--create-schema` flag that is on by default. Alembic is deferred until a schema evolution experiment needs it; at that point `schema.sql` becomes the baseline migration.
 - **Incremental extraction:** pipelines read changes from the Postgres WAL (logical decoding), not from `updated_at` watermarks. See "WAL-based extraction" under Constraints.
 
-Still open:
+Decided 2026-12-30:
 
-- **Exact table list and columns:** to be drafted in `schema.sql`.
+- **Exact table list and columns:** defined in `data/generators/ecommerce/schema.sql`. IDs and timestamps have no database defaults, so a value the generator forgets fails the load instead of breaking reproducibility.
 
 ## Implementation notes
 
