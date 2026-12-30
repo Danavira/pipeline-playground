@@ -21,7 +21,7 @@ The repo is also meant to be shown to others. A viewer (another engineer, a pros
 
 ## Current workspace snapshot
 
-There are no pipelines in the tree yet. An earlier Airflow and dbt pipeline was removed because it was based on an idea the project no longer follows; see git history if needed. A standalone source data generator is planned under `data/generators/`. This snapshot is not a commitment to any tool or to a single canonical pipeline. See the docs for how to capture alternatives and results.
+There are no pipelines in the tree yet. An earlier Airflow and dbt pipeline was removed because it was based on an idea the project no longer follows; see git history if needed. A standalone [source data generator](data/generators/ecommerce/README.md) loads synthetic e-commerce data into PostgreSQL. This snapshot is not a commitment to any tool or to a single canonical pipeline. See the docs for how to capture alternatives and results.
 
 ## Repository layout
 

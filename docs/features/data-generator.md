@@ -1,6 +1,6 @@
 # Feature: Data generator
 
-- **Status:** Ready
+- **Status:** In progress (generator works; Dockerfile and CI image build remain)
 - **Owner:** Yasa
 - **Created:** 2026-12-24
 - **Related experiments/issues:** [Public demo runner](public-demo-runner.md)
@@ -24,7 +24,7 @@ A standalone generator that inserts fake data into a PostgreSQL source database 
 
 ## Context and current behavior
 
-- No generator exists in the tree. The previous one can be seen in git history before `97c0925`, as a reference only.
+- The generator is in `data/generators/ecommerce/`. The previous one can be seen in git history before `97c0925`, as a reference only.
 - No pipelines exist yet (the earlier `batch/airflow-dbt` pipeline was removed in `db5610b`), so no consumer constrains the schema.
 - `data/README.md` and `.gitignore` already allow versioned generators under `data/generators/`.
 
@@ -40,7 +40,9 @@ data/generators/<name>/
 ├── src/<package>/
 │   ├── base.py         # base generator class: seeded RNG, fixed reference time
 │   ├── <table>.py      # one generator subclass per table
-│   └── load.py         # COPY rows into Postgres
+│   ├── dataset.py      # size presets, table order, batching
+│   ├── load.py         # COPY rows into Postgres
+│   └── cli.py          # command line
 ├── pyproject.toml
 ├── Dockerfile
 └── README.md
@@ -62,14 +64,14 @@ The command line takes:
 
 - `--seed`: required for reproducible runs
 - `--size`: a preset such as `S` or `M`
-- `--dsn` or environment variables for the connection
+- `--dsn`, or `SOURCE_DSN` or the `PG*` environment variables for the connection
 - `--target-schema`: optional; lets demo runs write into a schema scoped to a `run_id`
 
 The command creates the schema if it's missing, generates rows in dependency order (parent tables first), loads them with `COPY`, and prints row counts per table.
 
 ### Reproducibility rules
 
-- Each generator gets its own `random.Random(seed)` instance. Faker or mimesis libraries are seeded the same way, and the global `random` module is never used.
+- Each generator gets its own `random.Random` instance, seeded with the run's seed plus the table name. Faker or mimesis libraries are seeded the same way, and the global `random` module is never used.
 - Timestamps are offsets from a fixed reference time, never from `now()`.
 - IDs are sequential integers assigned by the generator, never by the database or `uuid4()`.
 - Foreign keys point only at rows already generated in the same run.
@@ -91,20 +93,20 @@ The command creates the schema if it's missing, generates rows in dependency ord
   - Tables are never `UNLOGGED`. `COPY` is WAL-logged as normal.
   - Publications and replication slots belong to the pipelines, not the generator. A slot sees only changes made after it is created, so a pipeline either creates its slot before the generator runs or takes an initial snapshot.
 - **Assumptions to validate:**
-  - `COPY` speed is good enough for the `M` preset within the demo run timeout.
+  - `COPY` speed is good enough for the `M` preset within the demo run timeout. Observed 2026-12-30: `M` took 84 s and about 150 MB of memory on a local machine with Postgres 17 in Docker; not yet measured on the platform.
   - A fixed schema is enough for the first pipeline comparisons.
 
 ## Acceptance criteria
 
-- [ ] `schema.sql` is the only definition of the source schema in the repo.
-- [ ] Running the generator twice with the same `--seed` and `--size` into empty databases produces identical table contents (compared by row-level checksum).
-- [ ] Different seeds produce different data.
-- [ ] Row counts per table match the size preset and are printed at the end.
-- [ ] All foreign keys are valid after loading.
-- [ ] A failed load leaves no partial data in the target.
-- [ ] `--target-schema` writes only into that schema.
-- [ ] The README documents setup, commands, presets, and the schema.
-- [ ] No code under `batch/` or `stream/` imports the generator.
+- [x] `schema.sql` is the only definition of the source schema in the repo.
+- [x] Running the generator twice with the same `--seed` and `--size` into empty databases produces identical table contents (compared by row-level checksum).
+- [x] Different seeds produce different data.
+- [x] Row counts per table match the size preset and are printed at the end.
+- [x] All foreign keys are valid after loading.
+- [x] A failed load leaves no partial data in the target.
+- [x] `--target-schema` writes only into that schema.
+- [x] The README documents setup, commands, presets, and the schema.
+- [x] No code under `batch/` or `stream/` imports the generator.
 
 ## Experiment plan (if applicable)
 

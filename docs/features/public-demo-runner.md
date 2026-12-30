@@ -30,7 +30,7 @@ Limits must allow side-by-side comparisons but prevent spam and runaway cost.
 
 ## Context and current behavior
 
-- No pipelines exist yet. A shared source data generator is planned under `data/generators/`.
+- No pipelines exist yet. The shared source data generator is in `data/generators/ecommerce/`.
 - Target platform (separate repos `data-platform-manifests` and `data-platform-configs`): ArgoCD app-of-apps, Airflow with KubernetesExecutor and gitSync, CloudNativePG Postgres, the ClickHouse operator, MinIO, Grafana, cert-manager with Cloudflare, nginx ingress, Kyverno, and ExternalSecrets from Infisical.
 - Gap: the Airflow gitSync repo in the manifests still points at the old `batch-elt-pipeline` repo name.
 

@@ -1,0 +1,18 @@
+[project]
+name = "ecommerce-generator"
+version = "0.1.0"
+description = "Seeded, reproducible e-commerce source data for PostgreSQL"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # Pinned exactly: another Faker version may give different data for the same seed.
+    "faker==40.83.0",
+    "psycopg[binary]>=3.2,<4",
+]
+
+[project.scripts]
+ecommerce-generator = "ecommerce_generator.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

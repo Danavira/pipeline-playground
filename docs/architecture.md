@@ -2,7 +2,7 @@
 
 ## Current code shape
 
-There is no pipeline code in the tree yet. Pipelines will read from a shared, generated PostgreSQL source (planned under `data/generators/`). The target platform already runs Airflow, PostgreSQL, ClickHouse, MinIO, and Grafana; these are available, not mandatory.
+There is no pipeline code in the tree yet. Pipelines will read from a shared PostgreSQL source, filled by the [e-commerce data generator](../data/generators/ecommerce/README.md). The target platform already runs Airflow, PostgreSQL, ClickHouse, MinIO, and Grafana; these are available, not mandatory.
 
 ## Repository ownership boundaries
 
